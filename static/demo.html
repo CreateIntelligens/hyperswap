@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>HyperSwap Demo</title>
+	<style>
+		:root {
+			--bg: #070b15;
+			--panel: #0f1726;
+			--card: #131c2e;
+			--muted: #9fb2d4;
+			--text: #eef3ff;
+			--accent: #ff6b9d;
+			--accent-2: #c084fc;
+			--border: #1c2740;
+		}
+		* { box-sizing: border-box; }
+		body {
+			margin: 0;
+			padding: 0;
+			min-height: 100vh;
+			font-family: "Space Grotesk", "Inter", system-ui, -apple-system, sans-serif;
+			background: radial-gradient(120% 120% at 10% 20%, rgba(255,107,157,0.08), transparent), radial-gradient(100% 120% at 90% 0%, rgba(192,132,252,0.12), transparent), var(--bg);
+			color: var(--text);
+		}
+		.container {
+			max-width: 1100px;
+			margin: 28px auto 48px;
+			padding: 0 20px;
+		}
+		.hero {
+			display: flex;
+			justify-content: space-between;
+			align-items: flex-start;
+			gap: 16px;
+			margin-bottom: 18px;
+		}
+		.title {
+			margin: 0;
+			font-size: 28px;
+			letter-spacing: 0.4px;
+		}
+		.tagline {
+			color: var(--muted);
+			margin-top: 6px;
+			max-width: 640px;
+			line-height: 1.5;
+		}
+		.badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			background: linear-gradient(120deg, rgba(255,107,157,0.18), rgba(192,132,252,0.18));
+			border: 1px solid var(--border);
+			padding: 10px 14px;
+			border-radius: 12px;
+			font-size: 13px;
+			color: var(--text);
+			white-space: nowrap;
+		}
+		.panel {
+			background: linear-gradient(145deg, rgba(255,255,255,0.015), rgba(255,255,255,0.02)), var(--panel);
+			border: 1px solid var(--border);
+			border-radius: 16px;
+			padding: 18px 18px 20px;
+			box-shadow: 0 18px 40px rgba(0,0,0,0.35);
+		}
+		.grid {
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+			gap: 16px;
+		}
+		.card {
+			background: var(--card);
+			border: 1px solid var(--border);
+			border-radius: 14px;
+			padding: 14px;
+		}
+		label {
+			display: block;
+			margin-bottom: 8px;
+			font-weight: 600;
+			color: var(--muted);
+			letter-spacing: 0.2px;
+		}
+		input, select {
+			width: 100%;
+			padding: 11px 12px;
+			border-radius: 10px;
+			border: 1px solid var(--border);
+			background: #0d1424;
+			color: var(--text);
+			font-size: 15px;
+		}
+		input[type="range"] {
+			padding: 0;
+			accent-color: var(--accent);
+		}
+		.small {
+			display: block;
+			margin-top: 6px;
+			font-size: 12px;
+			color: #7e8cac;
+		}
+		.controls {
+			margin-top: 10px;
+			display: grid;
+			grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+			gap: 14px;
+		}
+		.action-row {
+			margin-top: 18px;
+			display: flex;
+			flex-wrap: wrap;
+			gap: 10px;
+			align-items: center;
+		}
+		button {
+			padding: 12px 16px;
+			border: none;
+			border-radius: 12px;
+			background: linear-gradient(140deg, var(--accent), var(--accent-2));
+			color: #fff;
+			font-weight: 700;
+			cursor: pointer;
+			min-width: 180px;
+			box-shadow: 0 10px 30px rgba(192,132,252,0.35);
+			transition: transform 140ms ease, box-shadow 140ms ease, opacity 120ms ease;
+		}
+		button:active { transform: translateY(1px); box-shadow: 0 8px 22px rgba(192,132,252,0.28); }
+		button:disabled { opacity: 0.7; cursor: not-allowed; }
+		.status {
+			flex: 1;
+			min-height: 20px;
+			font-size: 14px;
+			color: var(--muted);
+			padding: 10px 12px;
+			border-radius: 12px;
+			background: rgba(255,255,255,0.03);
+			border: 1px dashed var(--border);
+		}
+		.result {
+			margin-top: 18px;
+			display: grid;
+			grid-template-columns: 1fr;
+		}
+		.result-card {
+			background: var(--card);
+			border: 1px solid var(--border);
+			border-radius: 14px;
+			padding: 14px;
+			text-align: center;
+			display: none;
+		}
+		.result-card.visible { display: block; }
+		.result img {
+			max-width: 100%;
+			width: 100%;
+			border-radius: 12px;
+			border: 1px solid var(--border);
+			background: #0e1627;
+			min-height: 180px;
+		}
+		.dropzone {
+			border: 1px dashed var(--border);
+			border-radius: 12px;
+			padding: 12px;
+			background: rgba(255,255,255,0.02);
+			cursor: pointer;
+			transition: border-color 120ms ease, background 120ms ease;
+		}
+		.dropzone:hover { border-color: var(--accent); background: rgba(255,107,157,0.06); }
+		.dropzone input { display: none; }
+		.preview {
+			display: none;
+			margin-top: 10px;
+			border: 1px solid var(--border);
+			border-radius: 10px;
+			overflow: hidden;
+			background: #0e1627;
+			min-height: 120px;
+			align-items: center;
+			justify-content: center;
+		}
+		.preview.visible { display: flex; }
+		.preview img { max-width: 100%; width: 100%; display: block; }
+		.filename { font-size: 12px; color: #7e8cac; margin-top: 6px; }
+		.pill {
+			display: inline-flex;
+			align-items: center;
+			gap: 6px;
+			padding: 6px 10px;
+			border-radius: 999px;
+			background: rgba(255,107,157,0.12);
+			color: var(--text);
+			font-size: 12px;
+			font-weight: 600;
+			border: 1px solid rgba(255,107,157,0.3);
+		}
+		@media (max-width: 700px) {
+			.hero { flex-direction: column; }
+			button { width: 100%; }
+			.status { width: 100%; }
+		}
+	</style>
+</head>
+<body>
+	<div class="container">
+		<div class="hero">
+			<div>
+				<h1 class="title">HyperSwap</h1>
+				<p class="tagline">上傳 source 臉部影像和 target 影像，AI 會將 source 的臉換到 target 上。</p>
+			</div>
+			<span class="badge">FastAPI · ONNX Runtime</span>
+		</div>
+
+		<div class="panel">
+			<div class="grid">
+				<div class="card">
+					<label for="source">Source 臉部影像 (必填)</label>
+					<div class="dropzone" id="sourceDrop">
+						<span class="small">點擊或拖曳圖片到此處</span>
+						<input id="source" type="file" accept="image/*">
+					</div>
+					<div class="filename" id="sourceName">未選擇檔案</div>
+					<div class="preview" id="sourcePreviewWrapper"><img id="sourcePreview" alt="Source preview"></div>
+				</div>
+				<div class="card">
+					<label for="target">Target 影像 (必填)</label>
+					<div class="dropzone" id="targetDrop">
+						<span class="small">點擊或拖曳圖片到此處</span>
+						<input id="target" type="file" accept="image/*">
+					</div>
+					<div class="filename" id="targetName">未選擇檔案</div>
+					<div class="preview" id="targetPreviewWrapper"><img id="targetPreview" alt="Target preview"></div>
+				</div>
+			</div>
+
+			<div class="controls">
+				<div class="card">
+					<label for="weight">Weight (0.0-1.0)</label>
+					<input id="weight" type="range" min="0" max="1" step="0.05" value="0.5" oninput="weightValue.textContent=this.value">
+					<span class="small">Current: <span id="weightValue">0.5</span> (0=more source, 1=more target)</span>
+				</div>
+				<div class="card">
+					<label for="selectorMode">Face selector</label>
+					<select id="selectorMode">
+						<option value="">(default)</option>
+						<option value="reference" selected>reference</option>
+						<option value="one">one</option>
+						<option value="many">many</option>
+					</select>
+					<span class="small">選擇要換臉的目標臉部。</span>
+				</div>
+			</div>
+
+			<div class="action-row">
+				<button id="run">Swap</button>
+				<div class="status" id="status">Ready.</div>
+			</div>
+
+			<div class="result">
+				<div class="result-card" id="resultCard">
+					<div class="pill" style="margin-bottom:8px;">Swapped Result</div>
+					<img id="resultImage" alt="Result will appear here" />
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<script>
+		const statusEl = document.getElementById('status');
+		const resultImg = document.getElementById('resultImage');
+		const resultCard = document.getElementById('resultCard');
+		const runBtn = document.getElementById('run');
+		const files = { source: null, target: null };
+
+		function setPreview(key, file) {
+			const preview = document.getElementById(`${key}Preview`);
+			const wrapper = document.getElementById(`${key}PreviewWrapper`);
+			const nameLabel = document.getElementById(`${key}Name`);
+			if (!file) {
+				preview.src = '';
+				nameLabel.textContent = '未選擇檔案';
+				wrapper.classList.remove('visible');
+				return;
+			}
+			nameLabel.textContent = file.name;
+			wrapper.classList.add('visible');
+			const reader = new FileReader();
+			reader.onload = () => { preview.src = reader.result; };
+			reader.readAsDataURL(file);
+		}
+
+		function bindPicker(key) {
+			const input = document.getElementById(key);
+			const drop = document.getElementById(`${key}Drop`);
+			drop.addEventListener('click', () => input.click());
+			drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.style.borderColor = 'var(--accent)'; });
+			drop.addEventListener('dragleave', () => { drop.style.borderColor = 'var(--border)'; });
+			drop.addEventListener('drop', (e) => {
+				e.preventDefault();
+				drop.style.borderColor = 'var(--border)';
+				const file = e.dataTransfer.files?.[0];
+				if (file) {
+					files[key] = file;
+					setPreview(key, file);
+					const dt = new DataTransfer();
+					dt.items.add(file);
+					input.files = dt.files;
+				}
+			});
+			input.addEventListener('change', () => {
+				const file = input.files?.[0];
+				files[key] = file || null;
+				setPreview(key, files[key]);
+			});
+		}
+
+		bindPicker('source');
+		bindPicker('target');
+
+		async function fileToDataUrl(input) {
+			if (files[input.id]) {
+				return new Promise((resolve, reject) => {
+					const reader = new FileReader();
+					reader.onload = () => resolve(reader.result);
+					reader.onerror = reject;
+					reader.readAsDataURL(files[input.id]);
+				});
+			}
+			if (!input.files || !input.files[0]) return null;
+			return new Promise((resolve, reject) => {
+				const reader = new FileReader();
+				reader.onload = () => resolve(reader.result);
+				reader.onerror = reject;
+				reader.readAsDataURL(input.files[0]);
+			});
+		}
+
+		function setStatus(message) {
+			statusEl.textContent = message;
+		}
+
+		async function swap() {
+			setStatus('Encoding images...');
+			resultImg.src = '';
+			resultCard.classList.remove('visible');
+			runBtn.disabled = true;
+			runBtn.textContent = 'Swapping...';
+
+			const sourceData = await fileToDataUrl(document.getElementById('source'));
+			const targetData = await fileToDataUrl(document.getElementById('target'));
+
+			if (!sourceData) {
+				setStatus('請選擇 source 臉部影像。');
+				runBtn.disabled = false;
+				runBtn.textContent = 'Swap';
+				return;
+			}
+			if (!targetData) {
+				setStatus('請選擇 target 影像。');
+				runBtn.disabled = false;
+				runBtn.textContent = 'Swap';
+				return;
+			}
+
+			const payload = {
+				source_image: sourceData,
+				target_image: targetData,
+				face_swapper_weight: parseFloat(document.getElementById('weight').value),
+				face_selector_mode: document.getElementById('selectorMode').value || null
+			};
+
+			setStatus('Calling API...');
+			try {
+				const res = await fetch('/swap', {
+					method: 'POST',
+					headers: { 'Content-Type': 'application/json' },
+					body: JSON.stringify(payload)
+				});
+				if (!res.ok) {
+					const err = await res.json().catch(() => ({}));
+					throw new Error(err.detail || `Request failed (${res.status})`);
+				}
+				const data = await res.json();
+				resultImg.src = data.image_base64;
+				resultCard.classList.add('visible');
+				setStatus('Done.');
+			} catch (err) {
+				console.error(err);
+				setStatus(err.message || 'Something went wrong');
+			} finally {
+				runBtn.disabled = false;
+				runBtn.textContent = 'Swap';
+			}
+		}
+
+		runBtn.addEventListener('click', swap);
+	</script>
+</body>
+</html>
