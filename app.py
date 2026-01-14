@@ -252,9 +252,17 @@ async def swap_endpoint(
 	return _perform_swap_and_return_image(payload)
 
 
-@app.post('/swap-json')
-async def swap_json_endpoint(payload: SwapRequest):
+@app.post('/swap-json', response_model=SwapResponse)
+async def swap_json_endpoint(payload: SwapRequest) -> SwapResponse:
 	"""
-	使用 JSON 和 Base64 編碼圖片進行換臉，直接回傳圖片檔案。
+	使用 JSON 和 Base64 編碼圖片進行換臉，回傳 JSON 格式的 Base64 圖片。
 	"""
-	return _perform_swap_and_return_image(payload)
+	_init_defaults()
+	_ensure_face_swapper_ready()
+
+	try:
+		result = swap(payload)
+		return result
+	finally:
+		model_name = state_manager.get_item('face_swapper_model')
+		face_swapper.clear_inference_pool(model_name)
